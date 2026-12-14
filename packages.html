@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tour Packages - Travocart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: #f4f7f6; color: #1a2530; overflow-x: hidden; min-height: 100vh; }
+
+        header { position: fixed; top: 0; left: 0; width: 100%; height: 90px; background-color: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: space-between; padding: 0 4%; box-shadow: 0 2px 20px rgba(0, 0, 0, 0.05); z-index: 1000; }
+        .header-left { display: flex; align-items: center; gap: 20px; }
+        .sidebar-toggle { background: #f0f3f2; border: none; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; color: #2c3e50; font-size: 1.2rem; }
+        .sidebar-toggle:hover { background-color: #ff5a60; color: white; transform: scale(1.05); }
+        .logo-box { width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 8px; overflow: hidden; }
+        .logo-box img { width: 100%; height: 100%; object-fit: contain; }
+        .brand-name { font-size: 1.8rem; font-weight: 700; letter-spacing: -0.5px; background: linear-gradient(135deg, #1a2530, #2c3e50); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .header-right { display: flex; align-items: center; }
+        .auth-btn { display: flex; align-items: center; gap: 8px; text-decoration: none; color: #2c3e50; font-weight: 600; font-size: 1rem; padding: 10px 20px; border-radius: 30px; transition: all 0.3s ease; border: 2px solid transparent; background: none; cursor: pointer; }
+        .auth-btn i { font-size: 1.1rem; }
+        .auth-btn:hover { color: #ff5a60; background-color: rgba(255, 90, 96, 0.05); border-color: rgba(255, 90, 96, 0.2); }
+        .logout-btn { font-size: 0.8rem; color: #ff5a60; margin-left: 10px; cursor: pointer; text-decoration: underline; display: none; background: none; border: none; }
+
+        .page-header { margin-top: 90px; padding: 60px 4%; text-align: center; background: linear-gradient(to right, #1a2530, #2c3e50); color: white; }
+        .page-header h1 { font-size: 2.8rem; font-weight: 700; margin-bottom: 10px; }
+        .page-header p { font-size: 1.1rem; opacity: 0.9; font-weight: 300; }
+
+        .destinations-container { padding: 50px 4%; max-width: 1400px; margin: 0 auto; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px; }
+        .card { position: relative; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.08); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 15px 40px rgba(0,0,0,0.12); }
+        
+        .package-badge { position: absolute; top: 15px; left: 15px; background: #ff5a60; color: white; padding: 5px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; z-index: 10; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        
+        .card-img { width: 100%; height: 220px; object-fit: cover; transition: transform 0.5s ease; }
+        .card:hover .card-img { transform: scale(1.05); }
+        .card-body { padding: 25px; }
+        .location { color: #ff5a60; font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 5px; margin-bottom: 10px; }
+        .card-title { font-size: 1.4rem; font-weight: 700; color: #1a2530; margin-bottom: 15px; }
+        .card-desc { font-size: 0.95rem; color: #6c7a87; line-height: 1.6; margin-bottom: 20px; }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f0f3f2; padding-top: 15px; }
+        .price { font-size: 1.2rem; font-weight: 700; color: #2c3e50; }
+        .price span { font-size: 0.85rem; font-weight: 400; color: #6c7a87; }
+        .book-btn { background: linear-gradient(135deg, #ff5a60, #ff7e40); color: white; padding: 10px 20px; border-radius: 30px; text-decoration: none; font-weight: 500; font-size: 0.9rem; transition: all 0.3s ease; border: none; cursor: pointer; }
+        .book-btn:hover { box-shadow: 0 5px 15px rgba(255, 90, 96, 0.4); transform: translateY(-2px); }
+
+        .sidebar { position: fixed; top: 0; left: -320px; width: 320px; height: 100%; background-color: #ffffff; z-index: 2000; box-shadow: 5px 0 30px rgba(0, 0, 0, 0.15); transition: left 0.4s cubic-bezier(0.16, 1, 0.3, 1); padding: 30px; display: flex; flex-direction: column; }
+        .sidebar.open { left: 0; }
+        .sidebar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 40px; }
+        .close-sidebar { background: none; border: none; font-size: 1.8rem; color: #2c3e50; cursor: pointer; transition: color 0.2s ease; }
+        .close-sidebar:hover { color: #ff5a60; }
+        .sidebar-menu { list-style: none; display: flex; flex-direction: column; gap: 20px; }
+        .sidebar-menu li a { text-decoration: none; color: #2c3e50; font-size: 1.15rem; font-weight: 500; display: flex; align-items: center; gap: 15px; padding: 12px 15px; border-radius: 10px; transition: all 0.2s ease; }
+        .sidebar-menu li a:hover { background-color: #f4f7f6; color: #ff5a60; padding-left: 20px; }
+        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.4); z-index: 1500; display: none; opacity: 0; transition: opacity 0.3s ease; }
+        .sidebar-overlay.show { display: block; opacity: 1; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(11, 21, 31, 0.85); backdrop-filter: blur(5px); z-index: 3000; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-content { background: #ffffff; width: 90%; max-width: 900px; max-height: 90vh; border-radius: 20px; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); position: relative; transform: translateY(30px); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        .close-modal { position: absolute; top: 20px; right: 25px; background: rgba(255,255,255,0.8); border: none; font-size: 2rem; width: 40px; height: 40px; border-radius: 50%; display:flex; justify-content:center; align-items:center; color: #1a2530; cursor: pointer; z-index: 10; box-shadow: 0 2px 10px rgba(0,0,0,0.1); transition: all 0.2s; }
+        .close-modal:hover { color: #ff5a60; background: #fff; }
+        
+        .modal-hero { width: 100%; height: 300px; position: relative; overflow: hidden; }
+        .modal-hero img { width: 100%; height: 100%; object-fit: cover; cursor: pointer; transition: transform 0.3s ease; }
+        .modal-hero img:hover { transform: scale(1.02); } 
+        
+        .modal-body { padding: 40px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; }
+        .modal-title { font-size: 2.2rem; font-weight: 800; color: #1a2530; margin-bottom: 10px; }
+        .modal-location { color: #ff5a60; font-size: 1.1rem; font-weight: 600; margin-bottom: 25px; display: flex; align-items: center; gap: 8px; }
+        .modal-desc { font-size: 1.05rem; color: #4a5568; line-height: 1.7; margin-bottom: 30px; }
+        
+        .info-section { margin-bottom: 30px; }
+        .info-section h4 { font-size: 1.2rem; color: #1a2530; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #f0f3f2; padding-bottom: 8px; }
+        .info-section h4 i { color: #ff5a60; }
+        .info-section p, .info-section li { color: #4a5568; line-height: 1.6; margin-bottom: 8px; }
+        .info-section ul { list-style: none; }
+        .info-section ul li::before { content: '\f058'; font-family: 'FontAwesome'; color: #2ecc71; margin-right: 10px; }
+
+        .cost-box { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 15px; padding: 25px; }
+        .cost-box h3 { font-size: 1.4rem; color: #1a2530; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+        .cost-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 1rem; color: #4a5568; }
+        .cost-total { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 15px; border-top: 2px dashed #cbd5e1; font-size: 1.5rem; font-weight: 800; color: #1a2530; }
+        .cost-total span:last-child { color: #ff5a60; }
+        .confirm-btn { width: 100%; padding: 18px; margin-top: 25px; background: linear-gradient(135deg, #ff5a60, #ff7e40); color: white; border: none; border-radius: 12px; font-size: 1.2rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 10px 20px rgba(255, 90, 96, 0.3); }
+        .confirm-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 25px rgba(255, 90, 96, 0.4); }
+
+        .login-popup-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(11, 21, 31, 0.9); backdrop-filter: blur(8px); z-index: 5000; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .login-popup-overlay.active { opacity: 1; visibility: visible; }
+        .login-popup-box { background: #ffffff; width: 90%; max-width: 450px; padding: 40px; border-radius: 20px; box-shadow: 0 15px 50px rgba(0,0,0,0.4); position: relative; transform: translateY(30px); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); text-align: center; }
+        .login-popup-overlay.active .login-popup-box { transform: translateY(0); }
+        .close-login-popup { position: absolute; top: 20px; right: 25px; background: none; border: none; font-size: 1.8rem; color: #a0aab2; cursor: pointer; transition: color 0.2s; }
+        .close-login-popup:hover { color: #ff5a60; }
+        .login-header-popup h2 { font-size: 1.8rem; color: #1a2530; font-weight: 700; margin-bottom: 5px; margin-top: 10px;}
+        .login-header-popup p { color: #6c7a87; font-size: 0.95rem; margin-bottom: 25px; }
+        .input-group-pop { text-align: left; margin-bottom: 20px; }
+        .input-group-pop label { display: block; font-weight: 600; font-size: 0.9rem; color: #2c3e50; margin-bottom: 8px; }
+        .input-group-pop input { width: 100%; padding: 14px 15px; border: 2px solid #e1e8ed; border-radius: 10px; font-size: 1rem; color: #1a2530; outline: none; }
+        .input-group-pop input:focus { border-color: #ff5a60; box-shadow: 0 0 0 4px rgba(255, 90, 96, 0.1); }
+        .submit-login-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #ff5a60, #ff7e40); color: white; border: none; border-radius: 10px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+
+        .lightbox-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); z-index: 4000; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .lightbox-overlay.active { opacity: 1; visibility: visible; }
+        .lightbox-overlay img { max-width: 90%; max-height: 90vh; border-radius: 12px; box-shadow: 0 10px 50px rgba(0,0,0,0.6); object-fit: contain; transform: scale(0.9); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .lightbox-overlay.active img { transform: scale(1); }
+        .close-lightbox { position: absolute; top: 25px; right: 35px; background: none; border: none; color: white; font-size: 3rem; cursor: pointer; z-index: 4010; transition: color 0.2s; }
+        .close-lightbox:hover { color: #ff5a60; }
+
+        @media (max-width: 900px) { .modal-body { grid-template-columns: 1fr; gap: 30px; } .modal-hero { height: 250px; } }
+        @media (max-width: 768px) { .page-header h1 { font-size: 2rem; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <button class="sidebar-toggle" id="openBtn"><i class="fa-solid fa-bars"></i></button>
+            <div class="logo-box"><img src="logo.JPEG" alt="Travocart Logo"></div>
+            <span class="brand-name">Travocart</span>
+        </div>
+        <div class="header-right">
+            <button class="auth-btn" id="userDisplayBtn">
+                <i class="fa-regular fa-user" id="userIcon"></i>
+                <span id="userText">Login</span>
+            </button>
+            <button class="logout-btn" id="logoutBtn">Logout</button>
+        </div>
+    </header>
+
+    <section class="page-header">
+        <h1>Exclusive Tour Packages</h1>
+        <p>Carefully crafted multi-day itineraries for the perfect holiday getaway.</p>
+    </section>
+
+    <!-- PACKAGES GRID -->
+    <section class="destinations-container">
+        <div class="grid">
+            <!-- CORRECTED Package 1: Taj Mahal -->
+            <div class="card">
+                <div class="package-badge"><i class="fa-solid fa-star"></i> Best Seller</div>
+                <img src="place2.jpeg" alt="Taj Mahal" class="card-img">
+                <div class="card-body">
+                    <div class="location"><i class="fa-solid fa-location-dot"></i> Agra, Uttar Pradesh</div>
+                    <h3 class="card-title">Taj Mahal</h3>
+                    <p class="card-desc">Witness the eternal beauty of the Taj Mahal, a magnificent white marble mausoleum and India's greatest symbol of love.</p>
+                    <div class="card-footer">
+                        <div class="price">₹15,000 <span>/person</span></div>
+                        <button class="book-btn open-modal-btn" data-id="p1">View Package</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Package 2: Varanasi Ghats -->
+            <div class="card">
+                <div class="package-badge"><i class="fa-solid fa-om"></i> Spiritual</div>
+                <img src="place3.jpeg" alt="Spiritual Ganges Tour" class="card-img">
+                <div class="card-body">
+                    <div class="location"><i class="fa-solid fa-location-dot"></i> Varanasi - Prayagraj</div>
+                    <h3 class="card-title">Spiritual Ganges Tour</h3>
+                    <p class="card-desc">Experience the divine aura of India's holiest rivers. Witness the mesmerizing evening Ganga Aarti, take a sunrise boat ride, and explore the sacred ghats.</p>
+                    <div class="card-footer">
+                        <div class="price">₹32,000 <span>/person</span></div>
+                        <button class="book-btn open-modal-btn" data-id="p2">View Package</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Package 3: Kedarnath -->
+            <div class="card">
+                <div class="package-badge"><i class="fa-solid fa-mountain"></i> Pilgrimage</div>
+                <img src="place4.jpeg" alt="Kedarnath Yatra" class="card-img">
+                <div class="card-body">
+                    <div class="location"><i class="fa-solid fa-location-dot"></i> Rishikesh - Kedarnath</div>
+                    <h3 class="card-title">Kedarnath Yatra</h3>
+                    <p class="card-desc">A sacred pilgrimage to the high-altitude shrines of the Himalayas. Trek through breathtaking snow-capped peaks to reach the holy Kedarnath Temple.</p>
+                    <div class="card-footer">
+                        <div class="price">₹42,000 <span>/person</span></div>
+                        <button class="book-btn open-modal-btn" data-id="p3">View Package</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CORRECTED Package 4: Puri Jagannath Dham -->
+            <div class="card">
+                <div class="package-badge"><i class="fa-solid fa-om"></i> Pilgrimage</div>
+                <img src="place5.jpeg" alt="Puri Jagannath Dham" class="card-img">
+                <div class="card-body">
+                    <div class="location"><i class="fa-solid fa-location-dot"></i> Puri, Odisha</div>
+                    <h3 class="card-title">Puri Jagannath Dham</h3>
+                    <p class="card-desc">Seek blessings at the sacred Jagannath Temple, explore the Konark Sun Temple, and relax on the golden sands of Puri beach.</p>
+                    <div class="card-footer">
+                        <div class="price">₹26,000 <span>/person</span></div>
+                        <button class="book-btn open-modal-btn" data-id="p4">View Package</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- CORRECTED Package 5: Dakshineswar Kali Temple -->
+            <div class="card">
+                <div class="package-badge"><i class="fa-solid fa-vihara"></i> Culture</div>
+                <img src="place1.jpeg" alt="Dakshineswar Kali Temple" class="card-img">
+                <div class="card-body">
+                    <div class="location"><i class="fa-solid fa-location-dot"></i> Kolkata, West Bengal</div>
+                    <h3 class="card-title">Dakshineswar Kali Temple</h3>
+                    <p class="card-desc">Explore the beautiful Navaratna architecture of this historic Kali temple on the peaceful banks of the Hooghly River.</p>
+                    <div class="card-footer">
+                        <div class="price">₹12,000 <span>/person</span></div>
+                        <button class="book-btn open-modal-btn" data-id="p5">View Package</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Package 6: Nohkalikai Falls -->
+            <div class="card">
+                <div class="package-badge"><i class="fa-solid fa-leaf"></i> Nature</div>
+                <img src="place7.jpeg" alt="Meghalaya Eco Tour" class="card-img">
+                <div class="card-body">
+                    <div class="location"><i class="fa-solid fa-location-dot"></i> Shillong - Cherrapunji</div>
+                    <h3 class="card-title">Meghalaya Eco Tour</h3>
+                    <p class="card-desc">Discover the breathtaking beauty of the wettest place on Earth. Stand in awe of Nohkalikai Falls, explore mesmerizing caves, and walk across living root bridges.</p>
+                    <div class="card-footer">
+                        <div class="price">₹38,000 <span>/person</span></div>
+                        <button class="book-btn open-modal-btn" data-id="p6">View Package</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar-overlay" id="overlay"></div>
+    <aside class="sidebar" id="sidebarMenu">
+        <div class="sidebar-header">
+            <div class="header-left"><div class="logo-box"><img src="logo.JPEG" alt="Travocart Logo"></div><span class="brand-name" style="font-size:1.4rem;">Travocart</span></div>
+            <button class="close-sidebar" id="closeBtn">&times;</button>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="index.html"><i class="fa-solid fa-house"></i> Home</a></li>
+            <li><a href="explore.html"><i class="fa-solid fa-map-location-dot"></i> Destination List</a></li>
+            <li><a href="packages.html"><i class="fa-solid fa-suitcase-rolling"></i> Tour Packages</a></li>
+            <li><a href="history.html"><i class="fa-solid fa-clock-rotate-left"></i> Booking History</a></li>
+            <li><a href="index.html#about"><i class="fa-solid fa-circle-info"></i> About Us</a></li>
+            <li><a href="index.html#contact"><i class="fa-solid fa-envelope"></i> Contact</a></li>
+        </ul>
+    </aside>
+
+    <!-- TOUR DETAILS MODAL -->
+    <div class="modal-overlay" id="tourModalOverlay">
+        <div class="modal-content">
+            <button class="close-modal" id="closeTourModal">&times;</button>
+            <div class="modal-hero">
+                <img id="modalImg" src="place1.jpeg" alt="Tour Location" title="Click to view full image">
+            </div>
+            <div class="modal-body">
+                <div>
+                    <h2 class="modal-title" id="modalTitle">Package Title</h2>
+                    <div class="modal-location" id="modalLocation"><i class="fa-solid fa-location-dot"></i> Location</div>
+                    <p class="modal-desc" id="modalDesc">Full description goes here.</p>
+                    <div class="info-section"><h4><i class="fa-solid fa-clock"></i> Tour Timing</h4><p id="modalTiming">Duration & Timing</p></div>
+                    <div class="info-section"><h4><i class="fa-solid fa-user-tie"></i> Guide Details</h4><p id="modalGuide">Guide Name & Languages</p></div>
+                    <div class="info-section"><h4><i class="fa-solid fa-bed"></i> Package Inclusions</h4><ul id="modalPreBook"></ul></div>
+                    <div class="info-section"><h4><i class="fa-solid fa-map-signs"></i> Itinerary Highlights</h4><ul id="modalFacilities"></ul></div>
+                </div>
+                <div>
+                    <div class="cost-box">
+                        <h3>Cost Breakdown</h3>
+                        <div class="cost-row"><span>Base Tour Fare</span><span id="costBase">₹0</span></div>
+                        <div class="cost-row"><span>Premium Accommodation & Food</span><span id="costAcc">₹0</span></div>
+                        <div class="cost-row"><span>Intercity Transport & Flights</span><span id="costTrans">₹0</span></div>
+                        <div class="cost-row"><span>Guide & Pre-Booking Privileges</span><span id="costPre">₹0</span></div>
+                        <div class="cost-total"><span>Total Package Cost</span><span id="costTotal">₹0</span></div>
+                        <button class="confirm-btn" id="proceedToCheckoutBtn">Proceed to Checkout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- IN-PAGE LOGIN POP-UP MODAL -->
+    <div class="login-popup-overlay" id="loginPopupOverlay">
+        <div class="login-popup-box">
+            <button class="close-login-popup" id="closeLoginPopup">&times;</button>
+            <div class="login-header-popup">
+                <img src="logo.JPEG" alt="Travocart" style="width:50px; height:50px; border-radius:8px; margin-bottom:10px;">
+                <h2>Sign In Required</h2>
+                <p id="loginPopupSubtitle">Please log in to proceed to checkout.</p>
+            </div>
+            <form id="popupLoginForm">
+                <div class="input-group-pop">
+                    <label>Full Name</label>
+                    <input type="text" id="popName" required placeholder="e.g. Rohan Sharma">
+                </div>
+                <div class="input-group-pop">
+                    <label>Email ID</label>
+                    <input type="email" id="popEmail" required placeholder="e.g. rohan@example.com">
+                </div>
+                <div class="input-group-pop">
+                    <label>Phone Number</label>
+                    <input type="tel" id="popPhone" required placeholder="e.g. +91 98765 43210" pattern="^(\+91[\-\s]?)?[0]?(91)?[6789]\d{9}$">
+                </div>
+                <button type="submit" class="submit-login-btn" id="popSubmitBtn">Verify & Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- FULL SCREEN LIGHTBOX -->
+    <div class="lightbox-overlay" id="lightboxOverlay">
+        <button class="close-lightbox" id="closeLightboxBtn">&times;</button>
+        <img id="lightboxImg" src="" alt="Full Screen Preview">
+    </div>
+
+    <script>
+        // --- CORRECTED TOUR DATA TO MATCH IMAGES EXACTLY ---
+        const packageData = {
+            "p1": { title: "Taj Mahal", location: "Agra, Uttar Pradesh", img: "place2.jpeg", desc: "Witness the mesmerizing beauty of the Taj Mahal at sunrise. This guided tour takes you through the rich history of the Mughal Empire, followed by a visit to the majestic red sandstone walls of the Agra Fort.", timing: "3 Days / 2 Nights | Departs Weekly", guide: "Mr. Rajesh Kumar (Rating: 4.9/5) | Languages: English, Hindi", preBook: ["4-Star Hotel Accommodations", "Daily Breakfast & Dinner", "AC Transfers", "All Monument Entry Fees"], facilities: ["Day 1: Arrival & Agra Fort", "Day 2: Taj Mahal Sunrise & Mehtab Bagh", "Day 3: Fatehpur Sikri & Departure"], cost: { base: 8000, acc: 4000, trans: 2000, pre: 1000, total: "15,000" }},
+            "p2": { title: "Spiritual Ganges Tour", location: "Varanasi - Prayagraj", img: "place3.jpeg", desc: "Experience the divine aura of India's holiest rivers. Witness the mesmerizing evening Ganga Aarti, take a sunrise boat ride, and explore the sacred ghats.", timing: "5 Days / 4 Nights | Departs Weekly", guide: "Pandit Shivam (Rating: 4.8/5) | Languages: Hindi, English", preBook: ["Premium River-facing Hotels", "All Meals Included", "VIP Aarti Seating", "Private Boat Rides"], facilities: ["Day 1-2: Varanasi Ghats & Temples", "Day 3: Sarnath Excursion", "Day 4: Prayagraj Sangam Bath", "Day 5: Departure"], cost: { base: 14000, acc: 10000, trans: 6000, pre: 2000, total: "32,000" }},
+            "p3": { title: "Kedarnath Pilgrimage Yatra", location: "Rishikesh - Kedarnath", img: "place4.jpeg", desc: "A sacred pilgrimage to the high-altitude shrines of the Himalayas. Trek through breathtaking snow-capped peaks to reach the holy Kedarnath Temple.", timing: "6 Days / 5 Nights | Seasonal", guide: "Mr. Anil Rawat (Rating: 5.0/5) | Languages: Hindi, Garhwali, English", preBook: ["Hygienic Base Camp Tents", "Trekking Gear & Hot Meals", "Helicopter Booking Assistance", "Medical Kit Support"], facilities: ["Day 1: Arrive in Rishikesh", "Day 2-3: Travel to Guptkashi & Trek", "Day 4: Kedarnath Darshan", "Day 5-6: Return Trek & Departure"], cost: { base: 18000, acc: 12000, trans: 8000, pre: 4000, total: "42,000" }},
+            "p4": { title: "Puri Jagannath Dham", location: "Puri, Odisha", img: "place5.jpeg", desc: "Seek blessings at the sacred Jagannath Temple, marvel at the architectural wonder of the Konark Sun Temple, and relax on the beautiful golden sands of the Puri sea beach.", timing: "4 Days / 3 Nights | Departs Weekly", guide: "Mr. Subrat Mohanty (Rating: 4.8/5) | Languages: English, Hindi, Odia", preBook: ["Premium Sea-facing Hotels", "VIP Temple Darshan Assistance", "AC Transfers", "Authentic Odia Meals"], facilities: ["Day 1: Arrival & Beach Relaxation", "Day 2: Jagannath Temple Darshan", "Day 3: Konark Sun Temple", "Day 4: Chilika Lake & Departure"], cost: { base: 12000, acc: 8000, trans: 4000, pre: 2000, total: "26,000" }},
+            "p5": { title: "Dakshineswar Kali Temple", location: "Kolkata, West Bengal", img: "place1.jpeg", desc: "Experience a spiritual journey at the world-famous Dakshineswar Kali Temple. Built in 1855, this architectural marvel sits gracefully on the eastern bank of the Hooghly River. Explore nearby Belur Math.", timing: "3 Days / 2 Nights | Departs Weekly", guide: "Mr. Amit Sen (Rating: 4.8/5) | Languages: English, Bengali, Hindi", preBook: ["Boutique Hotels", "Traditional Bengali Meals", "Private AC Cab", "Ferry Ride Tickets"], facilities: ["Day 1: Arrival & Dakshineswar Darshan", "Day 2: Belur Math & Ganga River Cruise", "Day 3: Victoria Memorial & Departure"], cost: { base: 5000, acc: 4000, trans: 2000, pre: 1000, total: "12,000" }},
+            "p6": { title: "Meghalaya Eco Tour", location: "Shillong - Cherrapunji", img: "place7.jpeg", desc: "Discover the breathtaking beauty of the wettest place on Earth. Stand in awe of Nohkalikai Falls, explore mesmerizing caves, and walk across living root bridges.", timing: "6 Days / 5 Nights | Custom Departures", guide: "Mr. David Khong (Rating: 4.9/5) | Languages: English, Khasi", preBook: ["Eco-Resort Stay", "Breakfast & Dinner", "4x4 Jeep Transport", "Local Trekking Guide"], facilities: ["Day 1-2: Shillong Sightseeing", "Day 3-4: Cherrapunji Waterfalls & Caves", "Day 5: Double Decker Root Bridge", "Day 6: Departure"], cost: { base: 16000, acc: 11000, trans: 8000, pre: 3000, total: "38,000" }}
+        };
+
+        const openBtn = document.getElementById('openBtn');
+        const closeBtn = document.getElementById('closeBtn');
+        const sidebar = document.getElementById('sidebarMenu');
+        const overlay = document.getElementById('overlay');
+        openBtn.addEventListener('click', () => { sidebar.classList.add('open'); overlay.classList.add('show'); });
+        const closeSidebarFunc = () => { sidebar.classList.remove('open'); overlay.classList.remove('show'); };
+        closeBtn.addEventListener('click', closeSidebarFunc); 
+        overlay.addEventListener('click', closeSidebarFunc);
+
+        const userDisplayBtn = document.getElementById('userDisplayBtn');
+        const userText = document.getElementById('userText');
+        const userIcon = document.getElementById('userIcon');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const loginPopupOverlay = document.getElementById('loginPopupOverlay');
+        const closeLoginPopup = document.getElementById('closeLoginPopup');
+        const popupLoginForm = document.getElementById('popupLoginForm');
+        const loginPopupSubtitle = document.getElementById('loginPopupSubtitle');
+        let isCheckoutPending = false;
+
+        function updateHeaderUI(userName) {
+            userText.textContent = `Hi, ${userName}`;
+            userIcon.className = 'fa-solid fa-user-check'; 
+            userDisplayBtn.style.color = '#ff5a60'; 
+            logoutBtn.style.display = 'inline-block'; 
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedUser = localStorage.getItem('travocartUser');
+            if (savedUser) updateHeaderUI(savedUser);
+            logoutBtn.addEventListener('click', () => { localStorage.removeItem('travocartUser'); window.location.reload(); });
+        });
+
+        userDisplayBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (!localStorage.getItem('travocartUser')) {
+                isCheckoutPending = false;
+                loginPopupSubtitle.textContent = "Verify your details to continue.";
+                loginPopupOverlay.classList.add('active');
+            }
+        });
+
+        closeLoginPopup.addEventListener('click', () => loginPopupOverlay.classList.remove('active'));
+        loginPopupOverlay.addEventListener('click', (e) => { if(e.target === loginPopupOverlay) loginPopupOverlay.classList.remove('active'); });
+
+        popupLoginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fullName = document.getElementById('popName').value;
+            const firstName = fullName.split(' ')[0];
+            const btn = document.getElementById('popSubmitBtn');
+            btn.textContent = "Verifying...";
+            btn.style.opacity = "0.8";
+            setTimeout(() => {
+                localStorage.setItem('travocartUser', firstName);
+                if (isCheckoutPending) { window.location.href = 'booking.html'; } 
+                else { updateHeaderUI(firstName); loginPopupOverlay.classList.remove('active'); btn.textContent = "Verify & Login"; btn.style.opacity = "1"; popupLoginForm.reset(); }
+            }, 1200);
+        });
+
+        const modalOverlay = document.getElementById('tourModalOverlay');
+        const closeModalBtn = document.getElementById('closeTourModal');
+        const bookButtons = document.querySelectorAll('.open-modal-btn');
+        const proceedToCheckoutBtn = document.getElementById('proceedToCheckoutBtn');
+        let currentSelectedTour = null;
+
+        function populateList(ulElement, arrayData) { ulElement.innerHTML = ''; arrayData.forEach(item => { let li = document.createElement('li'); li.textContent = item; ulElement.appendChild(li); }); }
+
+        bookButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const tourId = e.target.getAttribute('data-id');
+                const data = packageData[tourId];
+
+                if(data) {
+                    currentSelectedTour = data;
+                    document.getElementById('modalImg').src = data.img;
+                    document.getElementById('modalTitle').textContent = data.title;
+                    document.getElementById('modalLocation').innerHTML = `<i class="fa-solid fa-location-dot"></i> ${data.location}`;
+                    document.getElementById('modalDesc').textContent = data.desc;
+                    document.getElementById('modalTiming').textContent = data.timing;
+                    document.getElementById('modalGuide').textContent = data.guide;
+                    populateList(document.getElementById('modalPreBook'), data.preBook);
+                    populateList(document.getElementById('modalFacilities'), data.facilities);
+                    document.getElementById('costBase').textContent = `₹${data.cost.base.toLocaleString()}`;
+                    document.getElementById('costAcc').textContent = `₹${data.cost.acc.toLocaleString()}`;
+                    document.getElementById('costTrans').textContent = `₹${data.cost.trans.toLocaleString()}`;
+                    document.getElementById('costPre').textContent = `₹${data.cost.pre.toLocaleString()}`;
+                    document.getElementById('costTotal').textContent = `₹${data.cost.total}`;
+                    modalOverlay.classList.add('active');
+                }
+            });
+        });
+
+        const hideTourModal = () => modalOverlay.classList.remove('active');
+        closeModalBtn.addEventListener('click', hideTourModal);
+        modalOverlay.addEventListener('click', (e) => { if(e.target === modalOverlay) hideTourModal(); });
+
+        proceedToCheckoutBtn.addEventListener('click', () => {
+            if(currentSelectedTour) {
+                localStorage.setItem('checkoutTourData', JSON.stringify(currentSelectedTour));
+                if (localStorage.getItem('travocartUser')) window.location.href = 'booking.html';
+                else { isCheckoutPending = true; loginPopupSubtitle.textContent = "Please log in to proceed to checkout."; loginPopupOverlay.classList.add('active'); }
+            }
+        });
+
+        const lightboxOverlay = document.getElementById('lightboxOverlay');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const modalImgElement = document.getElementById('modalImg');
+
+        modalImgElement.addEventListener('click', () => { lightboxImg.src = modalImgElement.src; lightboxOverlay.classList.add('active'); });
+        const closeLightbox = () => { lightboxOverlay.classList.remove('active'); };
+        document.getElementById('closeLightboxBtn').addEventListener('click', closeLightbox);
+        lightboxOverlay.addEventListener('click', (e) => { if (e.target === lightboxOverlay) closeLightbox(); });
+
+    </script>
+</body>
+</html>

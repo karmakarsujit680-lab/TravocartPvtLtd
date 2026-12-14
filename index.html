@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travocart - Travel & Tour</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background-color: #f4f7f6; color: #1a2530; overflow-x: hidden; min-height: 100vh; }
+
+        header { position: fixed; top: 0; left: 0; width: 100%; height: 90px; background-color: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: space-between; padding: 0 4%; box-shadow: 0 2px 20px rgba(0, 0, 0, 0.05); z-index: 1000; }
+        .header-left { display: flex; align-items: center; gap: 20px; }
+        .sidebar-toggle { background: #f0f3f2; border: none; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; color: #2c3e50; font-size: 1.2rem; }
+        .sidebar-toggle:hover { background-color: #ff5a60; color: white; transform: scale(1.05); }
+        .logo-box { width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 8px; overflow: hidden; }
+        .logo-box img { width: 100%; height: 100%; object-fit: contain; }
+        .brand-name { font-size: 1.8rem; font-weight: 700; letter-spacing: -0.5px; background: linear-gradient(135deg, #1a2530, #2c3e50); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .header-right { display: flex; align-items: center; }
+        .auth-btn { display: flex; align-items: center; gap: 8px; text-decoration: none; color: #2c3e50; font-weight: 600; font-size: 1rem; padding: 10px 20px; border-radius: 30px; transition: all 0.3s ease; border: 2px solid transparent; }
+        .auth-btn i { font-size: 1.1rem; }
+        .auth-btn:hover { color: #ff5a60; background-color: rgba(255, 90, 96, 0.05); border-color: rgba(255, 90, 96, 0.2); }
+        .logout-btn { font-size: 0.8rem; color: #ff5a60; margin-left: 10px; cursor: pointer; text-decoration: underline; display: none; }
+
+        .hero { margin-top: 90px; height: calc(100vh - 90px); position: relative; display: flex; align-items: center; justify-content: center; padding: 0 20px; background-color: #0b151f; }
+        .hero-background { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.55)), url('background.JPEG'); background-size: cover; background-position: center; z-index: 1; }
+        .hero-content { position: relative; z-index: 2; text-align: center; max-width: 850px; color: white; animation: fadeInUp 1s ease-out; }
+        .hero-content h1 { font-size: 3.8rem; font-weight: 800; line-height: 1.2; margin-bottom: 20px; letter-spacing: -1px; text-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); }
+        .hero-content p { font-size: 1.3rem; font-weight: 300; margin-bottom: 40px; opacity: 0.95; line-height: 1.6; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
+        
+        .cta-button { display: inline-block; padding: 16px 45px; font-size: 1.1rem; font-weight: 600; color: white; background: linear-gradient(135deg, #ff5a60, #ff7e40); border: none; border-radius: 50px; cursor: pointer; text-decoration: none; box-shadow: 0 10px 25px rgba(255, 90, 96, 0.4); transition: all 0.3s ease; }
+        .cta-button:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(255, 90, 96, 0.5); background: linear-gradient(135deg, #ff7e40, #ff5a60); }
+
+        .info-section-container { padding: 100px 4%; background-color: #ffffff; color: #1a2530; }
+        .info-section-container.alt-bg { background-color: #f4f7f6; }
+        .section-title { font-size: 2.8rem; font-weight: 800; text-align: center; margin-bottom: 40px; color: #1a2530; }
+        .section-title span { color: #ff5a60; }
+        
+        .about-content { max-width: 900px; margin: 0 auto; line-height: 1.8; font-size: 1.1rem; color: #4a5568; }
+        .about-content p { margin-bottom: 20px; }
+        .about-content h3 { color: #2c3e50; margin-top: 35px; margin-bottom: 15px; font-size: 1.6rem; font-weight: 700; border-left: 4px solid #ff5a60; padding-left: 15px; }
+        
+        .contact-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; max-width: 1000px; margin: 0 auto; }
+        .contact-card { background: #ffffff; padding: 40px 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); text-align: center; flex: 1; min-width: 280px; border: 1px solid #e1e8ed; transition: transform 0.3s ease; }
+        .contact-card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0,0,0,0.1); }
+        .contact-card i { font-size: 3rem; color: #ff5a60; margin-bottom: 20px; }
+        .contact-card h4 { font-size: 1.4rem; margin-bottom: 15px; color: #1a2530; font-weight: 700; }
+        .contact-card p { font-size: 1.05rem; color: #4a5568; line-height: 1.6; }
+        .contact-card p strong { color: #2c3e50; }
+
+        footer { background-color: #1a2530; color: white; text-align: center; padding: 30px 4%; margin-top: auto; }
+        footer p { opacity: 0.7; font-size: 0.9rem; }
+
+        .sidebar { position: fixed; top: 0; left: -320px; width: 320px; height: 100%; background-color: #ffffff; z-index: 2000; box-shadow: 5px 0 30px rgba(0, 0, 0, 0.15); transition: left 0.4s cubic-bezier(0.16, 1, 0.3, 1); padding: 30px; display: flex; flex-direction: column; }
+        .sidebar.open { left: 0; }
+        .sidebar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 40px; }
+        .close-sidebar { background: none; border: none; font-size: 1.8rem; color: #2c3e50; cursor: pointer; transition: color 0.2s ease; }
+        .close-sidebar:hover { color: #ff5a60; }
+        .sidebar-menu { list-style: none; display: flex; flex-direction: column; gap: 20px; }
+        .sidebar-menu li a { text-decoration: none; color: #2c3e50; font-size: 1.15rem; font-weight: 500; display: flex; align-items: center; gap: 15px; padding: 12px 15px; border-radius: 10px; transition: all 0.2s ease; }
+        .sidebar-menu li a:hover { background-color: #f4f7f6; color: #ff5a60; padding-left: 20px; }
+        .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.4); z-index: 1500; display: none; opacity: 0; transition: opacity 0.3s ease; }
+        .sidebar-overlay.show { display: block; opacity: 1; }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 768px) { .hero-content h1 { font-size: 2.3rem; } .hero-content p { font-size: 1rem; } .brand-name { font-size: 1.4rem; } .logo-box { width: 45px; height: 45px; } .section-title { font-size: 2.2rem; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <button class="sidebar-toggle" id="openBtn">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="logo-box">
+                <img src="logo.JPEG" alt="Travocart Logo">
+            </div>
+            <span class="brand-name">Travocart</span>
+        </div>
+
+        <div class="header-right">
+            <a href="login.html" class="auth-btn" id="userDisplayBtn">
+                <i class="fa-regular fa-user" id="userIcon"></i>
+                <span id="userText">Login</span>
+            </a>
+            <span class="logout-btn" id="logoutBtn">Logout</span>
+        </div>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="hero-background"></div>
+        <div class="hero-content">
+            <h1>Discover Your Next Unforgettable Journey</h1>
+            <p>Explore curated tours, hidden gems, and tailored packages worldwide with Travocart.</p>
+            <a href="explore.html" class="cta-button">Start Exploring</a>
+        </div>
+    </section>
+
+    <section id="about" class="info-section-container">
+        <h2 class="section-title">About <span>Travocart</span></h2>
+        <div class="about-content">
+            <p>Welcome to <strong>Travocart</strong>, your ultimate travel companion designed to make discovering and booking your dream Indian vacations easier than ever. We believe that traveling should be a seamless, joyful experience from the moment you start planning to the day you return home.</p>
+            
+            <h3>How to Use Our Platform</h3>
+            <p><strong>1. Explore Destinations:</strong> Click "Start Exploring" or use the Destination List in the menu to browse through our hand-picked selection of incredible Indian locations. From the snowy peaks of the Himalayas to the sunny beaches of Goa, we offer comprehensive tour packages for every type of traveler.</p>
+            <p><strong>2. Build Your Wishlist:</strong> See a place you love but aren't ready to book yet? Simply tap the <strong>heart icon</strong> on any tour card to add it to your personal Wishlist. You can access your saved destinations anytime from the sidebar.</p>
+            <p><strong>3. Review Tour Details:</strong> Click "Book Now" on any tour card to open a detailed itinerary window. Here, you can review the tour timing, professional guide details, included facilities, and a completely transparent cost breakdown so there are no surprises.</p>
+            <p><strong>4. Secure Checkout:</strong> Once you are ready, proceed to our highly secure checkout page. Log in to your account, enter your traveler details, and choose from multiple modern payment options (Credit/Debit Card, UPI, Net Banking, or Mobile Wallets) to instantly confirm your booking.</p>
+            
+            <h3>What We Provide</h3>
+            <p>We pride ourselves on offering end-to-end travel solutions. Every Travocart package includes verified accommodations, safe local transport, experienced multilingual guides, and premium pre-booking privileges like VIP access and free cancellations. Let us handle the complex logistics while you focus entirely on making unforgettable memories.</p>
+        </div>
+    </section>
+
+    <section id="contact" class="info-section-container alt-bg">
+        <h2 class="section-title">Contact <span>Us</span></h2>
+        <div class="contact-container">
+            <div class="contact-card">
+                <i class="fa-solid fa-phone-volume"></i>
+                <h4>Call Support</h4>
+                <p>Available Mon-Sat (9 AM - 8 PM)</p>
+                <p><strong>+91 98765 43210</strong></p>
+                <p><strong>+91 87654 32109</strong></p>
+            </div>
+            <div class="contact-card">
+                <i class="fa-solid fa-envelope-open-text"></i>
+                <h4>Email Us</h4>
+                <p>Drop us a line anytime!</p>
+                <p><strong>support@travocart.com</strong></p>
+                <p><strong>rohan@travocart.com</strong></p>
+            </div>
+            <div class="contact-card">
+                <i class="fa-solid fa-map-location-dot"></i>
+                <h4>Visit Headquarters</h4>
+                <p>Travocart Travels Pvt. Ltd.</p>
+                <p><strong>Kolkata, West Bengal, India</strong></p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Travocart. All rights reserved.</p>
+    </footer>
+
+    <div class="sidebar-overlay" id="overlay"></div>
+    <aside class="sidebar" id="sidebarMenu">
+        <div class="sidebar-header">
+            <div class="header-left">
+                <div class="logo-box" style="width:45px; height:45px;">
+                    <img src="logo.JPEG" alt="Travocart Logo">
+                </div>
+                <span class="brand-name" style="font-size:1.4rem;">Travocart</span>
+            </div>
+            <button class="close-sidebar" id="closeBtn">&times;</button>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#home" class="nav-link"><i class="fa-solid fa-house"></i> Home</a></li>
+            <li><a href="explore.html"><i class="fa-solid fa-map-location-dot"></i> Destination List</a></li>
+            <li><a href="packages.html"><i class="fa-solid fa-suitcase-rolling"></i> Tour Packages</a></li>
+            <li><a href="history.html"><i class="fa-solid fa-clock-rotate-left"></i> Booking History</a></li>
+            <li><a href="tickets.html"><i class="fa-solid fa-ticket"></i> Flights, Trains, Bus & Hotels</a></li>
+            <li><a href="#about" class="nav-link"><i class="fa-solid fa-circle-info"></i> About Us</a></li>
+            <li><a href="#contact" class="nav-link"><i class="fa-solid fa-envelope"></i> Contact</a></li>
+        </ul>
+    </aside>
+
+    <script>
+        const openBtn = document.getElementById('openBtn');
+        const closeBtn = document.getElementById('closeBtn');
+        const sidebar = document.getElementById('sidebarMenu');
+        const overlay = document.getElementById('overlay');
+
+        openBtn.addEventListener('click', () => { sidebar.classList.add('open'); overlay.classList.add('show'); });
+        
+        const closeSidebarFunc = () => { sidebar.classList.remove('open'); overlay.classList.remove('show'); };
+        closeBtn.addEventListener('click', closeSidebarFunc); 
+        overlay.addEventListener('click', closeSidebarFunc);
+
+        const navLinks = document.querySelectorAll('.nav-link');
+        navLinks.forEach(link => { link.addEventListener('click', () => { closeSidebarFunc(); }); });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const userDisplayBtn = document.getElementById('userDisplayBtn');
+            const userText = document.getElementById('userText');
+            const userIcon = document.getElementById('userIcon');
+            const logoutBtn = document.getElementById('logoutBtn');
+
+            const savedUser = localStorage.getItem('travocartUser');
+
+            if (savedUser) {
+                userText.textContent = `Hi, ${savedUser}`;
+                userIcon.classList.remove('fa-regular', 'fa-user');
+                userIcon.classList.add('fa-solid', 'fa-user-check'); 
+                userDisplayBtn.style.color = '#ff5a60'; 
+                userDisplayBtn.href = "#"; 
+                logoutBtn.style.display = 'inline-block'; 
+            }
+
+            logoutBtn.addEventListener('click', () => {
+                localStorage.removeItem('travocartUser');
+                window.location.reload(); 
+            });
+        });
+    </script>
+</body>
+</html>

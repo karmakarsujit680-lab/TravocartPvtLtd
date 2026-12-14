@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Travocart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* Using the same background, but blurred and darkened for the login page */
+            background-image: linear-gradient(rgba(11, 21, 31, 0.7), rgba(11, 21, 31, 0.8)), url('background.JPEG');
+            background-size: cover;
+            background-position: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+            animation: slideUp 0.6s ease-out;
+            position: relative;
+        }
+
+        /* Back to Home Link */
+        .back-home {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            color: #6c7a87;
+            text-decoration: none;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.3s;
+        }
+        .back-home:hover { color: #ff5a60; }
+
+        .header-area {
+            text-align: center;
+            margin-bottom: 30px;
+            margin-top: 20px;
+        }
+
+        .logo-small {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 15px auto;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .logo-small img { width: 100%; height: 100%; object-fit: contain; }
+
+        .header-area h2 { font-size: 1.8rem; color: #1a2530; font-weight: 700; margin-bottom: 5px; }
+        .header-area p { color: #6c7a87; font-size: 0.95rem; }
+
+        .input-group { margin-bottom: 20px; text-align: left; }
+        .input-group label { display: block; font-weight: 600; font-size: 0.9rem; color: #2c3e50; margin-bottom: 8px; }
+        .input-group input {
+            width: 100%; padding: 14px 15px; border: 2px solid #e1e8ed; border-radius: 10px;
+            font-size: 1rem; color: #1a2530; transition: all 0.3s; outline: none;
+        }
+        .input-group input:focus { border-color: #ff5a60; box-shadow: 0 0 0 4px rgba(255, 90, 96, 0.1); }
+
+        .submit-btn {
+            width: 100%; padding: 16px; background: linear-gradient(135deg, #ff5a60, #ff7e40);
+            color: white; border: none; border-radius: 10px; font-size: 1.1rem; font-weight: 600;
+            cursor: pointer; transition: all 0.3s ease; margin-top: 10px; display: flex; justify-content: center; align-items: center; gap: 10px;
+        }
+        .submit-btn:hover { box-shadow: 0 8px 20px rgba(255, 90, 96, 0.3); transform: translateY(-2px); }
+
+        /* Loader Animation */
+        .loader { display: none; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.3); border-radius: 50%; border-top-color: white; animation: spin 1s ease-in-out infinite; }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <a href="index.html" class="back-home"><i class="fa-solid fa-arrow-left"></i> Home</a>
+        
+        <div class="header-area">
+            <div class="logo-small">
+                <img src="logo.JPEG" alt="Travocart">
+            </div>
+            <h2>Welcome Back</h2>
+            <p>Verify your details to continue</p>
+        </div>
+
+        <form id="loginForm">
+            <div class="input-group">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" required placeholder="e.g. Rohan Sharma">
+            </div>
+            <div class="input-group">
+                <label for="emailId">Email ID</label>
+                <input type="email" id="emailId" required placeholder="e.g. rohan@example.com">
+            </div>
+            <div class="input-group">
+                <label for="phoneNo">Phone Number</label>
+                <input type="tel" id="phoneNo" required placeholder="e.g. +91 98765 43210" pattern="^(\+91[\-\s]?)?[0]?(91)?[6789]\d{9}$" title="Please enter a valid Indian mobile number.">
+            </div>
+            
+            <button type="submit" class="submit-btn" id="submitBtn">
+                <span id="btnText">Verify & Login</span>
+                <div class="loader" id="loader"></div>
+            </button>
+        </form>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const loader = document.getElementById('loader');
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault(); // Stop normal form submission
+
+            // Get user's first name
+            const fullName = document.getElementById('fullName').value;
+            const firstName = fullName.split(' ')[0];
+
+            // Show a "loading" state on the button to look professional
+            btnText.textContent = "Verifying...";
+            loader.style.display = "block";
+            submitBtn.style.opacity = "0.8";
+            submitBtn.disabled = true;
+
+            // Simulate a brief network delay (1.5 seconds)
+            setTimeout(() => {
+                // 1. Save the first name to local storage
+                localStorage.setItem('travocartUser', firstName);
+                
+                // 2. Redirect back to the homepage
+                window.location.href = 'index.html';
+            }, 1500);
+        });
+    </script>
+</body>
+</html>

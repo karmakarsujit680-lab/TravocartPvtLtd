@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Checkout - Travocart</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: #f4f7f6; color: #1a2530; min-height: 100vh; padding-top: 100px; }
+
+        /* HEADER */
+        header { position: fixed; top: 0; left: 0; width: 100%; height: 90px; background-color: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: space-between; padding: 0 4%; box-shadow: 0 2px 20px rgba(0, 0, 0, 0.05); z-index: 1000; }
+        .header-left { display: flex; align-items: center; gap: 20px; }
+        .logo-box { width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 8px; overflow: hidden; }
+        .logo-box img { width: 100%; height: 100%; object-fit: contain; }
+        .brand-name { font-size: 1.8rem; font-weight: 700; letter-spacing: -0.5px; background: linear-gradient(135deg, #1a2530, #2c3e50); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .back-btn { display: flex; align-items: center; gap: 8px; text-decoration: none; color: #2c3e50; font-weight: 600; font-size: 1rem; padding: 10px 20px; border-radius: 30px; transition: all 0.3s ease; border: 2px solid #e2e8f0; }
+        .back-btn:hover { background-color: #f8fafc; border-color: #cbd5e1; }
+
+        /* CHECKOUT LAYOUT */
+        .checkout-container { max-width: 1200px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; }
+
+        /* LEFT SIDE: FORM */
+        .form-section { background: #ffffff; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .form-section h2 { font-size: 1.8rem; font-weight: 700; margin-bottom: 25px; border-bottom: 2px solid #f0f3f2; padding-bottom: 15px; }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-weight: 600; font-size: 0.95rem; color: #2c3e50; margin-bottom: 8px; }
+        .input-group input, .input-group select, .input-group textarea { width: 100%; padding: 14px 15px; border: 2px solid #e1e8ed; border-radius: 10px; font-size: 1rem; color: #1a2530; transition: border-color 0.3s; outline: none; }
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus { border-color: #ff5a60; box-shadow: 0 0 0 4px rgba(255, 90, 96, 0.1); }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        /* PAYMENT SECTION STYLES */
+        .payment-section { margin-top: 50px; }
+        .payment-options { display: flex; flex-direction: column; gap: 15px; }
+        .payment-option-label { display: flex; align-items: center; gap: 15px; padding: 18px 20px; border: 2px solid #e1e8ed; border-radius: 12px; cursor: pointer; transition: all 0.3s ease; }
+        .payment-option-label:hover { border-color: #cbd5e1; background: #f8fafc; }
+        .payment-option-label.active { border-color: #ff5a60; background: rgba(255, 90, 96, 0.05); }
+        .payment-option-label input[type="radio"] { display: none; }
+        .payment-option-label i { font-size: 1.5rem; color: #6c7a87; width: 30px; text-align: center; transition: color 0.3s; }
+        .payment-option-label.active i { color: #ff5a60; }
+        .payment-option-label span { font-size: 1.1rem; font-weight: 600; color: #1a2530; }
+        .payment-details { display: none; padding: 20px; background: #f8fafc; border-radius: 12px; margin-top: 10px; border: 1px solid #e1e8ed; animation: fadeIn 0.4s ease; }
+        .payment-details.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* RIGHT SIDE: ORDER SUMMARY */
+        .summary-section { background: #f8fafc; padding: 35px; border-radius: 20px; border: 2px solid #e2e8f0; height: fit-content; position: sticky; top: 120px; }
+        .summary-section h3 { font-size: 1.5rem; font-weight: 700; margin-bottom: 20px; }
+        .tour-preview { display: flex; gap: 15px; margin-bottom: 25px; align-items: center; }
+        .tour-preview img { width: 90px; height: 90px; border-radius: 12px; object-fit: cover; }
+        .tour-info h4 { font-size: 1.2rem; color: #1a2530; margin-bottom: 5px; }
+        .tour-info p { font-size: 0.9rem; color: #ff5a60; font-weight: 600; }
+        .bill-row { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 1.05rem; color: #4a5568; }
+        .bill-row.highlight { font-weight: 600; color: #1a2530; }
+        .divider { height: 2px; background: #cbd5e1; border: none; margin: 20px 0; border-radius: 2px; }
+        .bill-total { display: flex; justify-content: space-between; font-size: 1.6rem; font-weight: 800; color: #1a2530; margin-bottom: 30px; }
+        .bill-total span:last-child { color: #ff5a60; }
+        .pay-btn { width: 100%; padding: 18px; background: linear-gradient(135deg, #2ecc71, #27ae60); color: white; border: none; border-radius: 12px; font-size: 1.2rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 10px 20px rgba(46, 204, 113, 0.3); display: flex; justify-content: center; align-items: center; gap: 10px; }
+        .pay-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 25px rgba(46, 204, 113, 0.4); }
+
+        /* SUCCESS MODAL */
+        .success-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(11, 21, 31, 0.9); z-index: 3000; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .success-overlay.active { opacity: 1; visibility: visible; }
+        .success-box { background: white; padding: 50px; border-radius: 20px; text-align: center; max-width: 500px; transform: scale(0.8); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        .success-overlay.active .success-box { transform: scale(1); }
+        .success-box i { font-size: 5rem; color: #2ecc71; margin-bottom: 20px; }
+        .success-box h2 { font-size: 2rem; color: #1a2530; margin-bottom: 10px; }
+        .success-box p { color: #6c7a87; font-size: 1.1rem; margin-bottom: 30px; line-height: 1.6; }
+        .success-actions { display: flex; gap: 15px; justify-content: center; }
+        .success-box .home-btn { background: #e2e8f0; color: #1a2530; padding: 15px 25px; text-decoration: none; border-radius: 30px; font-weight: 600; transition: background 0.3s; }
+        .success-box .home-btn:hover { background: #cbd5e1; }
+        .success-box .history-btn { background: linear-gradient(135deg, #ff5a60, #ff7e40); color: white; padding: 15px 25px; text-decoration: none; border-radius: 30px; font-weight: 600; box-shadow: 0 5px 15px rgba(255, 90, 96, 0.3); transition: transform 0.3s; }
+        .success-box .history-btn:hover { transform: translateY(-2px); }
+
+        @media (max-width: 900px) { .checkout-container { grid-template-columns: 1fr; } .summary-section { position: relative; top: 0; } }
+        @media (max-width: 600px) { .row { grid-template-columns: 1fr; } .form-section { padding: 25px; } .success-actions { flex-direction: column; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <div class="logo-box"><img src="logo.JPEG" alt="Travocart Logo"></div>
+            <span class="brand-name">Travocart</span>
+        </div>
+        <div class="header-right">
+            <a href="explore.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Back to Tours</a>
+        </div>
+    </header>
+
+    <div class="checkout-container">
+        <!-- LEFT: USER DETAILS & PAYMENT FORM -->
+        <div class="form-section">
+            <form id="bookingForm">
+                <h2><i class="fa-solid fa-address-card" style="color:#ff5a60; margin-right:10px;"></i> Traveler Details</h2>
+                <div class="input-group">
+                    <label>Lead Traveler Full Name</label>
+                    <input type="text" id="leadName" required placeholder="e.g. John Doe">
+                </div>
+                <div class="row">
+                    <div class="input-group">
+                        <label>Email Address</label>
+                        <input type="email" id="email" required placeholder="john@example.com">
+                    </div>
+                    <div class="input-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="phone" required placeholder="+91 98765 43210">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="input-group">
+                        <label>Travel Date</label>
+                        <input type="date" id="travelDate" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Number of Travelers</label>
+                        <input type="number" id="travelerCount" required min="1" max="20" value="1">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Special Requests (Optional)</label>
+                    <textarea rows="3" placeholder="e.g. Vegetarian food, wheelchair access, etc."></textarea>
+                </div>
+
+                <!-- Digital Payment Methods Section -->
+                <div class="payment-section">
+                    <h2><i class="fa-solid fa-shield-halved" style="color:#ff5a60; margin-right:10px;"></i> Secure Payment</h2>
+                    <div class="payment-options">
+                        
+                        <label class="payment-option-label active" data-target="details-card">
+                            <input type="radio" name="payment_method" value="card" checked>
+                            <i class="fa-regular fa-credit-card"></i>
+                            <span>Credit / Debit Card</span>
+                        </label>
+                        <div class="payment-details active" id="details-card">
+                            <div class="input-group">
+                                <label>Card Number</label>
+                                <input type="text" placeholder="XXXX XXXX XXXX XXXX" maxlength="19" class="payment-required">
+                            </div>
+                            <div class="input-group">
+                                <label>Name on Card</label>
+                                <input type="text" placeholder="John Doe" class="payment-required">
+                            </div>
+                            <div class="row">
+                                <div class="input-group">
+                                    <label>Expiry Date</label>
+                                    <input type="text" placeholder="MM/YY" maxlength="5" class="payment-required">
+                                </div>
+                                <div class="input-group">
+                                    <label>CVV</label>
+                                    <input type="password" placeholder="XXX" maxlength="4" class="payment-required">
+                                </div>
+                            </div>
+                        </div>
+
+                        <label class="payment-option-label" data-target="details-upi">
+                            <input type="radio" name="payment_method" value="upi">
+                            <i class="fa-brands fa-google-pay"></i>
+                            <span>UPI (GPay, PhonePe, Paytm)</span>
+                        </label>
+                        <div class="payment-details" id="details-upi">
+                            <div class="input-group">
+                                <label>Enter your UPI ID</label>
+                                <input type="text" placeholder="username@bank" class="payment-required">
+                            </div>
+                            <p style="font-size:0.85rem; color:#6c7a87;">A payment request will be sent to your UPI app.</p>
+                        </div>
+
+                        <label class="payment-option-label" data-target="details-netbanking">
+                            <input type="radio" name="payment_method" value="netbanking">
+                            <i class="fa-solid fa-building-columns"></i>
+                            <span>Net Banking</span>
+                        </label>
+                        <div class="payment-details" id="details-netbanking">
+                            <div class="input-group">
+                                <label>Select your Bank</label>
+                                <select class="payment-required">
+                                    <option value="" disabled selected>Choose a Bank...</option>
+                                    <option value="sbi">State Bank of India (SBI)</option>
+                                    <option value="hdfc">HDFC Bank</option>
+                                    <option value="icici">ICICI Bank</option>
+                                    <option value="axis">Axis Bank</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- RIGHT: ORDER SUMMARY -->
+        <div class="summary-section">
+            <h3>Order Summary</h3>
+            <div class="tour-preview">
+                <img id="summaryImg" src="" alt="Tour Image">
+                <div class="tour-info">
+                    <h4 id="summaryTitle">Loading Tour...</h4>
+                    <p id="summaryLoc"><i class="fa-solid fa-location-dot"></i> Location</p>
+                </div>
+            </div>
+            <div class="bill-row">
+                <span>Price per person</span>
+                <span id="summaryPerPerson">₹0</span>
+            </div>
+            <div class="bill-row highlight">
+                <span>Travelers</span>
+                <span id="summaryTravelerCount">x 1</span>
+            </div>
+            <hr class="divider">
+            <div class="bill-row">
+                <span>Subtotal</span>
+                <span id="summarySubtotal">₹0</span>
+            </div>
+            <div class="bill-row">
+                <span>Taxes & Fees (5%)</span>
+                <span id="summaryTaxes">₹0</span>
+            </div>
+            <hr class="divider">
+            <div class="bill-total">
+                <span>Total Pay</span>
+                <span id="summaryGrandTotal">₹0</span>
+            </div>
+            <button class="pay-btn" id="payBtn" type="submit" form="bookingForm">
+                <i class="fa-solid fa-lock"></i> Pay Securely
+            </button>
+        </div>
+    </div>
+
+    <!-- SUCCESS MODAL -->
+    <div class="success-overlay" id="successOverlay">
+        <div class="success-box">
+            <i class="fa-solid fa-circle-check"></i>
+            <h2>Booking Confirmed!</h2>
+            <p>Thank you for choosing Travocart, <span id="successName">Traveler</span>. We have successfully processed your payment.</p>
+            <div class="success-actions">
+                <a href="index.html" class="home-btn">Return to Home</a>
+                <!-- Link directly to the new History page -->
+                <a href="history.html" class="history-btn">View Booking History</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('travelDate').setAttribute('min', today);
+
+        const savedTourJson = localStorage.getItem('checkoutTourData');
+        if (!savedTourJson) window.location.href = 'explore.html';
+        const tourData = JSON.parse(savedTourJson);
+
+        document.getElementById('summaryImg').src = tourData.img;
+        document.getElementById('summaryTitle').textContent = tourData.title;
+        document.getElementById('summaryLoc').innerHTML = `<i class="fa-solid fa-location-dot"></i> ${tourData.location}`;
+        
+        const pricePerPersonNum = tourData.cost.base + tourData.cost.acc + tourData.cost.trans + tourData.cost.pre;
+        document.getElementById('summaryPerPerson').textContent = `₹${pricePerPersonNum.toLocaleString()}`;
+
+        const travelerInput = document.getElementById('travelerCount');
+        const countOutput = document.getElementById('summaryTravelerCount');
+        const subtotalOutput = document.getElementById('summarySubtotal');
+        const taxesOutput = document.getElementById('summaryTaxes');
+        const grandTotalOutput = document.getElementById('summaryGrandTotal');
+
+        function updatePricing() {
+            const count = parseInt(travelerInput.value) || 1;
+            const subtotal = pricePerPersonNum * count;
+            const taxes = subtotal * 0.05; 
+            const grandTotal = subtotal + taxes;
+
+            countOutput.textContent = `x ${count}`;
+            subtotalOutput.textContent = `₹${subtotal.toLocaleString()}`;
+            taxesOutput.textContent = `₹${taxes.toLocaleString()}`;
+            grandTotalOutput.textContent = `₹${grandTotal.toLocaleString()}`;
+        }
+        updatePricing();
+        travelerInput.addEventListener('input', updatePricing);
+
+        // Accordion logic for payments
+        const paymentLabels = document.querySelectorAll('.payment-option-label');
+        const paymentDetailsBoxes = document.querySelectorAll('.payment-details');
+
+        function updateRequiredFields(activeTargetId) {
+            document.querySelectorAll('.payment-required').forEach(input => input.required = false);
+            const activeBox = document.getElementById(activeTargetId);
+            if(activeBox) activeBox.querySelectorAll('.payment-required').forEach(input => input.required = true);
+        }
+        updateRequiredFields('details-card');
+
+        paymentLabels.forEach(label => {
+            label.addEventListener('click', () => {
+                paymentLabels.forEach(lbl => lbl.classList.remove('active'));
+                paymentDetailsBoxes.forEach(box => box.classList.remove('active'));
+                label.classList.add('active');
+                const targetId = label.getAttribute('data-target');
+                document.getElementById(targetId).classList.add('active');
+                updateRequiredFields(targetId);
+                label.querySelector('input[type="radio"]').checked = true;
+            });
+        });
+
+        // FORM SUBMISSION & SAVING BOOKING DATA
+        document.getElementById('bookingForm').addEventListener('submit', (e) => {
+            e.preventDefault(); 
+            
+            const payBtn = document.getElementById('payBtn');
+            const leadName = document.getElementById('leadName').value;
+            const travelDate = document.getElementById('travelDate').value;
+            const travelerCount = document.getElementById('travelerCount').value;
+            const grandTotal = document.getElementById('summaryGrandTotal').textContent;
+            
+            payBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Processing Secure Payment...`;
+            payBtn.style.opacity = '0.8';
+            payBtn.disabled = true;
+
+            setTimeout(() => {
+                document.getElementById('successName').textContent = leadName.split(' ')[0];
+                document.getElementById('successOverlay').classList.add('active');
+                
+                // === CREATE THE BOOKING RECORD ===
+                // Generate a random Booking ID
+                const randomId = 'TC-' + Math.floor(Math.random() * 900000 + 100000); 
+                
+                const newBooking = {
+                    bookingId: randomId,
+                    title: tourData.title,
+                    location: tourData.location,
+                    img: tourData.img,
+                    travelDate: travelDate,
+                    travelers: travelerCount,
+                    totalPaid: grandTotal,
+                    status: "Confirmed",
+                    bookedOn: new Date().toLocaleDateString()
+                };
+
+                // Retrieve old bookings, add new one, save back to browser memory
+                let existingBookings = JSON.parse(localStorage.getItem('travocartBookings')) || [];
+                // Add the newest booking to the start of the list
+                existingBookings.unshift(newBooking); 
+                localStorage.setItem('travocartBookings', JSON.stringify(existingBookings));
+                
+                // Clean up the checkout memory
+                localStorage.removeItem('checkoutTourData');
+            }, 2500);
+        });
+
+
+        TravocartAPI.createBooking({
+    title: tourData.title,
+    location: tourData.location,
+    img: tourData.img,
+    travelDate: travelDate,
+    travelers: travelerCount,
+    totalPaid: grandTotal,
+    userName: leadName,
+    userEmail: document.getElementById('email').value.trim(),
+    userPhone: document.getElementById('phone').value.trim()
+}).then(() => {
+    localStorage.removeItem('checkoutTourData');
+    document.getElementById('successName').textContent = leadName.split(' ')[0];
+    document.getElementById('successOverlay').classList.add('active');
+});
+
+
+
+    </script>
+</body>
+</html>
